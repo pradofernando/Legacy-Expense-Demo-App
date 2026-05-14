@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using ContosoExpense.Web.Models;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace ContosoExpense.Web.Data
 {
@@ -10,7 +12,21 @@ namespace ContosoExpense.Web.Data
     {
         public static void Seed(ContosoDbContext db, IWebHostEnvironment env)
         {
-            db.Database.EnsureCreated();
+            var hasUsersTable = true;
+            try
+            {
+                _ = db.Users.Any();
+            }
+            catch (SqliteException ex)
+                when (ex.SqliteErrorCode == 1 && ex.Message.Contains("no such table", StringComparison.OrdinalIgnoreCase))
+            {
+                hasUsersTable = false;
+            }
+
+            if (!hasUsersTable)
+            {
+                db.Database.Migrate();
+            }
 
             if (db.Users.Any()) return;
 

@@ -3,7 +3,7 @@
     ViewData["Title"] = $"Review expense #{Model.ExpenseId}";
     var ex = Model.Expense;
     var me = CurrentUser.Current;
-    var role = me.Role == UserRole.Manager ? "Manager" : "Finance";
+    var role = me?.Role == UserRole.Manager ? "Manager" : "Finance";
 }
 
 <h2>Review expense #@ex.Id <partial name="_StatusBadge" model="@ex.Status" /></h2>
@@ -44,7 +44,7 @@
             </div>
         </div>
 
-        @if (me.Role == UserRole.Finance && !string.IsNullOrWhiteSpace(ex.ManagerComment))
+        @if (me?.Role == UserRole.Finance && !string.IsNullOrWhiteSpace(ex.ManagerComment))
         {
             <div class="alert alert-light border">
                 <small class="text-muted">Manager note:</small><br />
@@ -62,11 +62,11 @@
                     <div class="form-group">
                         <label for="comment">Comment</label>
                         <textarea id="comment" name="comment" class="form-control" rows="4"
-                                  placeholder="@(me.Role == UserRole.Manager ? "Briefly justify approval or reason for rejection." : "Add a finance note (e.g. payment reference).")"></textarea>
+                                  placeholder="@(me?.Role == UserRole.Manager ? "Briefly justify approval or reason for rejection." : "Add a finance note (e.g. payment reference).")"></textarea>
                     </div>
                     <button type="submit" formaction="@Url.Action("Approve", new { id = ex.Id })" class="btn btn-success">Approve</button>
                     <button type="submit" formaction="@Url.Action("Reject", new { id = ex.Id })" class="btn btn-danger">Reject</button>
-                    <a asp-action="@(me.Role == UserRole.Manager ? "Manager" : "Finance")" class="btn btn-link">Cancel</a>
+                    <a asp-action="@(me?.Role == UserRole.Manager ? "Manager" : "Finance")" class="btn btn-link">Cancel</a>
                 </form>
             </div>
         </div>

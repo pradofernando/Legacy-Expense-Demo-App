@@ -66,7 +66,7 @@ namespace ContosoExpense.Web.Controllers
 
             if (expense == null) return NotFound();
             var me = _user.Current;
-            if (!CanReview(me, expense)) return StatusCode(403);
+            if (me == null || !CanReview(me, expense)) return StatusCode(403);
 
             return View(new ApprovalDecisionViewModel { ExpenseId = expense.Id, Expense = expense });
         }
@@ -78,7 +78,7 @@ namespace ContosoExpense.Web.Controllers
             var me = _user.Current;
             var expense = await _db.Expenses.FirstOrDefaultAsync(e => e.Id == id);
             if (expense == null) return NotFound();
-            if (!CanReview(me, expense)) return StatusCode(403);
+            if (me == null || !CanReview(me, expense)) return StatusCode(403);
 
             if (string.IsNullOrWhiteSpace(comment)) comment = "Approved.";
 
@@ -121,7 +121,7 @@ namespace ContosoExpense.Web.Controllers
             var me = _user.Current;
             var expense = await _db.Expenses.FirstOrDefaultAsync(e => e.Id == id);
             if (expense == null) return NotFound();
-            if (!CanReview(me, expense)) return StatusCode(403);
+            if (me == null || !CanReview(me, expense)) return StatusCode(403);
 
             if (string.IsNullOrWhiteSpace(comment))
             {
@@ -164,7 +164,6 @@ namespace ContosoExpense.Web.Controllers
 
         private static bool CanReview(User me, Expense expense)
         {
-            if (me == null) return false;
             if (me.Role == UserRole.Manager && expense.Status == ExpenseStatus.Submitted) return true;
             if (me.Role == UserRole.Finance && expense.Status == ExpenseStatus.ManagerApproved) return true;
             return false;

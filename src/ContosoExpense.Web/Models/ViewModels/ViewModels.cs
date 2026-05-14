@@ -23,13 +23,13 @@ namespace ContosoExpense.Web.Models.ViewModels
         public string Currency { get; set; } = "USD";
 
         [Required, StringLength(500), Display(Name = "Business purpose")]
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
 
         [StringLength(40), Display(Name = "Project / Cost code")]
-        public string ProjectCode { get; set; }
+        public string? ProjectCode { get; set; }
 
         [Display(Name = "Attach receipts")]
-        public List<IFormFile> Receipts { get; set; }
+        public List<IFormFile> Receipts { get; set; } = new List<IFormFile>();
 
         public List<Receipt> ExistingReceipts { get; set; } = new List<Receipt>();
         public ExpenseStatus Status { get; set; }
@@ -37,7 +37,7 @@ namespace ContosoExpense.Web.Models.ViewModels
 
     public class DashboardViewModel
     {
-        public User Current { get; set; }
+        public User Current { get; set; } = null!;
         public int DraftCount { get; set; }
         public int InReviewCount { get; set; }
         public int PendingManagerCount { get; set; }
@@ -52,11 +52,11 @@ namespace ContosoExpense.Web.Models.ViewModels
     public class ApprovalDecisionViewModel
     {
         public int ExpenseId { get; set; }
-        public Expense Expense { get; set; }
+        public Expense Expense { get; set; } = null!;
 
         [Required(ErrorMessage = "A comment is required.")]
         [StringLength(500)]
-        public string Comment { get; set; }
+        public string Comment { get; set; } = string.Empty;
     }
 
     public class HistoryViewModel

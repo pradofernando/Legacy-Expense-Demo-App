@@ -7,7 +7,7 @@ namespace ContosoExpense.Web.Services
 {
     public interface ICurrentUserService
     {
-        User Current { get; }
+        User? Current { get; }
         int CurrentUserId { get; }
         void SetCurrentUser(int userId);
     }
@@ -17,7 +17,7 @@ namespace ContosoExpense.Web.Services
         private const string SessionKey = "CurrentUserId";
         private readonly IHttpContextAccessor _http;
         private readonly ContosoDbContext _db;
-        private User _cached;
+        private User? _cached;
 
         public CurrentUserService(IHttpContextAccessor http, ContosoDbContext db)
         {
@@ -48,7 +48,7 @@ namespace ContosoExpense.Web.Services
             }
         }
 
-        public User Current
+        public User? Current
         {
             get
             {

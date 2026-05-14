@@ -4,17 +4,24 @@
     var users = Db.Users.OrderBy(u => u.Role).ThenBy(u => u.Name).ToList();
     var me = CurrentUser.Current;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var avatar = string.IsNullOrWhiteSpace(me?.Name) ? "U" : me!.Name.Substring(0, 1).ToUpperInvariant();
 }
-<form asp-controller="UserSwitcher" asp-action="Switch" method="post" class="form-inline">
+<form asp-controller="UserSwitcher" asp-action="Switch" method="post" class="user-switcher">
     @Html.AntiForgeryToken()
     <input type="hidden" name="returnUrl" value="@returnUrl" />
-    <label class="text-light mr-2 mb-0 small">Acting as</label>
-    <select name="userId" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
+    <div class="user-chip" title="Current user">
+        <span class="user-avatar">@avatar</span>
+        <span class="user-meta">
+            <strong>@(me?.Name ?? "No user")</strong>
+            <small>@(me?.Role.ToString() ?? "Unknown")</small>
+        </span>
+    </div>
+    <select name="userId" class="form-control form-control-sm user-select" onchange="this.form.submit()">
         @foreach (var u in users)
         {
             var selected = me != null && u.Id == me.Id ? "selected" : null;
             <option value="@u.Id" selected="@selected">@u.Name &mdash; @u.Role</option>
         }
     </select>
-    <noscript><button class="btn btn-sm btn-outline-light" type="submit">Switch</button></noscript>
+    <noscript><button class="btn btn-sm btn-primary" type="submit">Switch</button></noscript>
 </form>
