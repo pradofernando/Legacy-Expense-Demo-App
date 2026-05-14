@@ -1,0 +1,146 @@
+@model ContosoExpense.Web.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var me = Model.Current;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Welcome, @me.Name</h2>
+        <small class="text-muted">@me.Role &middot; @me.Email</small>
+    </div>
+    @if (me.Role == UserRole.Employee)
+    {
+        <a asp-controller="Expenses" asp-action="Create" class="btn btn-primary">+ New expense</a>
+    }
+</div>
+
+@if (me.Role == UserRole.Employee)
+{
+    <div class="row mb-4">
+        <div class="col-md-3 mb-2"><div class="kpi"><div class="value">@Model.DraftCount</div><div class="label">Drafts</div></div></div>
+        <div class="col-md-3 mb-2"><div class="kpi"><div class="value">@Model.InReviewCount</div><div class="label">In Review</div></div></div>
+        <div class="col-md-3 mb-2"><div class="kpi"><div class="value">@Model.ApprovedCount</div><div class="label">Approved &amp; Paid</div></div></div>
+        <div class="col-md-3 mb-2"><div class="kpi"><div class="value">@Model.RejectedCount</div><div class="label">Rejected</div></div></div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6 mb-2">
+            <div class="kpi">
+                <div class="label">Reimbursed YTD</div>
+                <div class="value">@Model.TotalReimbursedYtd.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <span>Recent expenses</span>
+            <a asp-controller="Expenses" asp-action="MyExpenses">View all</a>
+        </div>
+        <div class="card-body p-0">
+            @if (!Model.RecentExpenses.Any())
+            {
+                <div class="p-3 text-muted">No expenses yet. Click <b>New expense</b> to submit one.</div>
+            }
+            else
+            {
+                <table class="table table-hover mb-0 expense-list">
+                    <thead><tr><th>#</th><th>Date</th><th>Description</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var ex in Model.RecentExpenses)
+                    {
+                        <tr>
+                            <td>#@ex.Id</td>
+                            <td>@ex.ExpenseDate.ToString("yyyy-MM-dd")</td>
+                            <td>@ex.Description</td>
+                            <td>@ex.Amount.ToString("C")</td>
+                            <td><partial name="_StatusBadge" model="@ex.Status" /></td>
+                            <td class="text-right"><a class="btn btn-sm btn-outline-primary" asp-controller="Expenses" asp-action="Details" asp-route-id="@ex.Id">Open</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}
+else if (me.Role == UserRole.Manager)
+{
+    <div class="row mb-4">
+        <div class="col-md-4 mb-2"><div class="kpi"><div class="value">@Model.PendingManagerCount</div><div class="label">Pending your approval</div></div></div>
+        <div class="col-md-4 mb-2"><div class="kpi"><div class="value">@Model.ApprovedCount</div><div class="label">Approved (team)</div></div></div>
+        <div class="col-md-4 mb-2"><div class="kpi"><div class="value">@Model.RejectedCount</div><div class="label">Rejected (team)</div></div></div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <span>Awaiting your review</span>
+            <a asp-controller="Approvals" asp-action="Manager">Open full queue</a>
+        </div>
+        <div class="card-body p-0">
+            @if (!Model.ActionItems.Any())
+            {
+                <div class="p-3 text-muted">All caught up &mdash; no submissions waiting.</div>
+            }
+            else
+            {
+                <table class="table table-hover mb-0 expense-list">
+                    <thead><tr><th>#</th><th>Employee</th><th>Submitted</th><th>Amount</th><th>Description</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var ex in Model.ActionItems)
+                    {
+                        <tr>
+                            <td>#@ex.Id</td>
+                            <td>@ex.Employee?.Name</td>
+                            <td>@(ex.SubmittedAt?.ToString("yyyy-MM-dd"))</td>
+                            <td>@ex.Amount.ToString("C")</td>
+                            <td>@ex.Description</td>
+                            <td class="text-right"><a class="btn btn-sm btn-primary" asp-controller="Approvals" asp-action="Review" asp-route-id="@ex.Id">Review</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}
+else if (me.Role == UserRole.Finance)
+{
+    <div class="row mb-4">
+        <div class="col-md-4 mb-2"><div class="kpi"><div class="value">@Model.PendingFinanceCount</div><div class="label">Awaiting finance review</div></div></div>
+        <div class="col-md-4 mb-2"><div class="kpi"><div class="value">@Model.ApprovedCount</div><div class="label">Approved &amp; paid</div></div></div>
+        <div class="col-md-4 mb-2"><div class="kpi"><div class="value">@Model.TotalReimbursedYtd.ToString("C")</div><div class="label">Reimbursed YTD</div></div></div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <span>Awaiting your review</span>
+            <a asp-controller="Approvals" asp-action="Finance">Open full queue</a>
+        </div>
+        <div class="card-body p-0">
+            @if (!Model.ActionItems.Any())
+            {
+                <div class="p-3 text-muted">No expenses awaiting finance review.</div>
+            }
+            else
+            {
+                <table class="table table-hover mb-0 expense-list">
+                    <thead><tr><th>#</th><th>Employee</th><th>Manager approved</th><th>Amount</th><th>Description</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var ex in Model.ActionItems)
+                    {
+                        <tr>
+                            <td>#@ex.Id</td>
+                            <td>@ex.Employee?.Name</td>
+                            <td>@(ex.SubmittedAt?.AddDays(1).ToString("yyyy-MM-dd"))</td>
+                            <td>@ex.Amount.ToString("C")</td>
+                            <td>@ex.Description</td>
+                            <td class="text-right"><a class="btn btn-sm btn-primary" asp-controller="Approvals" asp-action="Review" asp-route-id="@ex.Id">Review</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

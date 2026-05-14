@@ -1,0 +1,64 @@
+@model ContosoExpense.Web.Models.ViewModels.ExpenseFormViewModel
+@{
+    ViewData["Title"] = "New expense";
+}
+
+<h2>New expense</h2>
+<p class="text-muted">Save a draft to keep working on it later, or submit to send to your manager.</p>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label asp-for="ExpenseDate" class="control-label"></label>
+                    <input asp-for="ExpenseDate" class="form-control" type="date" />
+                    <span asp-validation-for="ExpenseDate" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-4">
+                    <label asp-for="Category" class="control-label"></label>
+                    <select asp-for="Category" asp-items="Html.GetEnumSelectList<ExpenseCategory>()" class="form-control"></select>
+                </div>
+                <div class="form-group col-md-2">
+                    <label asp-for="Amount" class="control-label"></label>
+                    <input asp-for="Amount" class="form-control" type="number" step="0.01" min="0.01" />
+                    <span asp-validation-for="Amount" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-2">
+                    <label asp-for="Currency" class="control-label"></label>
+                    <input asp-for="Currency" class="form-control" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="What was this for?"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label asp-for="ProjectCode" class="control-label"></label>
+                    <input asp-for="ProjectCode" class="form-control" placeholder="e.g. ENG-2024" />
+                </div>
+                <div class="form-group col-md-8">
+                    <label asp-for="Receipts" class="control-label"></label>
+                    <input asp-for="Receipts" type="file" multiple class="form-control-file" />
+                    <small class="form-text text-muted">PDF, PNG or JPG. Multiple files OK.</small>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-right">
+            <a asp-action="MyExpenses" class="btn btn-link">Cancel</a>
+            <button type="submit" name="submit" value="draft" class="btn btn-outline-secondary">Save draft</button>
+            <button type="submit" name="submit" value="submit" class="btn btn-primary">Submit for approval</button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

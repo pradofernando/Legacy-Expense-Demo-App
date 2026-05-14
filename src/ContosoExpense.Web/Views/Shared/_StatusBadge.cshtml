@@ -1,0 +1,20 @@
+@*
+    Status badge helper. Usage:
+        <partial name="_StatusBadge" model="@(ExpenseStatus.Submitted)" />
+*@
+@model ContosoExpense.Web.Models.ExpenseStatus
+@{
+    string cls;
+    string label;
+    switch (Model)
+    {
+        case ExpenseStatus.Draft:            cls = "badge-secondary"; label = "Draft"; break;
+        case ExpenseStatus.Submitted:        cls = "badge-info";      label = "Awaiting Manager"; break;
+        case ExpenseStatus.ManagerApproved:  cls = "badge-primary";   label = "Awaiting Finance"; break;
+        case ExpenseStatus.ManagerRejected:  cls = "badge-danger";    label = "Rejected by Manager"; break;
+        case ExpenseStatus.FinanceApproved:  cls = "badge-success";   label = "Approved & Paid"; break;
+        case ExpenseStatus.FinanceRejected:  cls = "badge-danger";    label = "Rejected by Finance"; break;
+        default:                             cls = "badge-light";     label = Model.ToString(); break;
+    }
+}
+<span class="badge @cls">@label</span>

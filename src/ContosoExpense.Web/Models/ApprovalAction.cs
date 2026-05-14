@@ -1,0 +1,23 @@
+using System;
+
+namespace ContosoExpense.Web.Models
+{
+    public class ApprovalAction
+    {
+        public int Id { get; set; }
+
+        public int ExpenseId { get; set; }
+        public Expense Expense { get; set; }
+
+        public int ReviewerId { get; set; }
+        public User Reviewer { get; set; }
+
+        public UserRole ReviewerRole { get; set; }
+
+        public ApprovalActionType Action { get; set; }
+
+        public string Comment { get; set; }
+
+        public DateTime ActedAt { get; set; } = DateTime.UtcNow;
+    }
+}

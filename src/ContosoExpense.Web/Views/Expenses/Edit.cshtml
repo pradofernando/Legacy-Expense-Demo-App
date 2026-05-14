@@ -1,0 +1,78 @@
+@model ContosoExpense.Web.Models.ViewModels.ExpenseFormViewModel
+@{
+    ViewData["Title"] = $"Edit draft #{Model.Id}";
+}
+
+<h2>Edit draft #@Model.Id</h2>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label asp-for="ExpenseDate"></label>
+                    <input asp-for="ExpenseDate" class="form-control" type="date" />
+                    <span asp-validation-for="ExpenseDate" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-4">
+                    <label asp-for="Category"></label>
+                    <select asp-for="Category" asp-items="Html.GetEnumSelectList<ExpenseCategory>()" class="form-control"></select>
+                </div>
+                <div class="form-group col-md-2">
+                    <label asp-for="Amount"></label>
+                    <input asp-for="Amount" class="form-control" type="number" step="0.01" min="0.01" />
+                    <span asp-validation-for="Amount" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-2">
+                    <label asp-for="Currency"></label>
+                    <input asp-for="Currency" class="form-control" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label asp-for="ProjectCode"></label>
+                    <input asp-for="ProjectCode" class="form-control" />
+                </div>
+                <div class="form-group col-md-8">
+                    <label asp-for="Receipts"></label>
+                    <input asp-for="Receipts" type="file" multiple class="form-control-file" />
+                </div>
+            </div>
+
+            @if (Model.ExistingReceipts.Any())
+            {
+                <hr />
+                <h6>Already attached</h6>
+                <ul>
+                    @foreach (var r in Model.ExistingReceipts)
+                    {
+                        <li>
+                            <a asp-controller="Expenses" asp-action="Receipt" asp-route-id="@r.Id">@r.FileName</a>
+                            <small class="text-muted">(@((r.SizeBytes/1024.0).ToString("F1")) KB)</small>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+        <div class="card-footer text-right">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Cancel</a>
+            <button type="submit" name="submit" value="draft" class="btn btn-outline-secondary">Save draft</button>
+            <button type="submit" name="submit" value="submit" class="btn btn-primary">Submit for approval</button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

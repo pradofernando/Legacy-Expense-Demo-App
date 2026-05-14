@@ -1,0 +1,98 @@
+@model ContosoExpense.Web.Models.ViewModels.ApprovalDecisionViewModel
+@{
+    ViewData["Title"] = $"Review expense #{Model.ExpenseId}";
+    var ex = Model.Expense;
+    var me = CurrentUser.Current;
+    var role = me.Role == UserRole.Manager ? "Manager" : "Finance";
+}
+
+<h2>Review expense #@ex.Id <partial name="_StatusBadge" model="@ex.Status" /></h2>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card mb-3">
+            <div class="card-header">Details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Employee</dt><dd class="col-sm-8">@ex.Employee?.Name &lt;@ex.Employee?.Email&gt;</dd>
+                    <dt class="col-sm-4">Date</dt><dd class="col-sm-8">@ex.ExpenseDate.ToString("yyyy-MM-dd")</dd>
+                    <dt class="col-sm-4">Category</dt><dd class="col-sm-8">@ex.Category</dd>
+                    <dt class="col-sm-4">Amount</dt><dd class="col-sm-8"><strong>@ex.Amount.ToString("C")</strong> @ex.Currency</dd>
+                    <dt class="col-sm-4">Project / Cost code</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(ex.ProjectCode) ? "—" : ex.ProjectCode)</dd>
+                    <dt class="col-sm-4">Business purpose</dt><dd class="col-sm-8">@ex.Description</dd>
+                    <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8">@(ex.SubmittedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Receipts (@ex.Receipts.Count)</div>
+            <div class="card-body">
+                @if (!ex.Receipts.Any())
+                {
+                    <p class="text-muted mb-0">No receipts attached.</p>
+                }
+                else
+                {
+                    <ul class="mb-0">
+                    @foreach (var r in ex.Receipts)
+                    {
+                        <li><a asp-controller="Expenses" asp-action="Receipt" asp-route-id="@r.Id">@r.FileName</a></li>
+                    }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        @if (me.Role == UserRole.Finance && !string.IsNullOrWhiteSpace(ex.ManagerComment))
+        {
+            <div class="alert alert-light border">
+                <small class="text-muted">Manager note:</small><br />
+                <em>&ldquo;@ex.ManagerComment&rdquo;</em>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">@role decision</div>
+            <div class="card-body">
+                <form method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-group">
+                        <label for="comment">Comment</label>
+                        <textarea id="comment" name="comment" class="form-control" rows="4"
+                                  placeholder="@(me.Role == UserRole.Manager ? "Briefly justify approval or reason for rejection." : "Add a finance note (e.g. payment reference).")"></textarea>
+                    </div>
+                    <button type="submit" formaction="@Url.Action("Approve", new { id = ex.Id })" class="btn btn-success">Approve</button>
+                    <button type="submit" formaction="@Url.Action("Reject", new { id = ex.Id })" class="btn btn-danger">Reject</button>
+                    <a asp-action="@(me.Role == UserRole.Manager ? "Manager" : "Finance")" class="btn btn-link">Cancel</a>
+                </form>
+            </div>
+        </div>
+
+        @if (ex.Actions.Any())
+        {
+            <div class="card mt-3">
+                <div class="card-header">Timeline</div>
+                <div class="card-body">
+                    <ul class="timeline mb-0">
+                    @foreach (var a in ex.Actions.OrderBy(x => x.ActedAt))
+                    {
+                        var cls = a.Action == ApprovalActionType.Approve ? "approve"
+                                : a.Action == ApprovalActionType.Reject ? "reject" : "";
+                        <li class="@cls">
+                            <div><strong>@a.Action</strong> by @a.Reviewer?.Name <small class="text-muted">(@a.ReviewerRole)</small></div>
+                            <div><small class="text-muted">@a.ActedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small></div>
+                            @if (!string.IsNullOrWhiteSpace(a.Comment))
+                            {
+                                <div class="mt-1"><em>&ldquo;@a.Comment&rdquo;</em></div>
+                            }
+                        </li>
+                    }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</div>

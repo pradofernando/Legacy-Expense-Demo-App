@@ -1,0 +1,76 @@
+/* Contoso Expense Portal — legacy theme */
+
+html { position: relative; min-height: 100%; font-size: 14px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+
+body {
+  margin-bottom: 60px;
+  background: #f4f6f9;
+}
+
+.contoso-navbar {
+  background: linear-gradient(90deg, #003366 0%, #004a99 100%);
+  box-shadow: 0 2px 4px rgba(0,0,0,.15);
+}
+.contoso-navbar .navbar-brand { color: #fff; font-weight: 600; letter-spacing: .3px; }
+.contoso-navbar .nav-link { color: rgba(255,255,255,.85) !important; }
+.contoso-navbar .nav-link:hover, .contoso-navbar .nav-link.active { color: #fff !important; }
+.contoso-logo {
+  display: inline-block;
+  width: 26px; height: 26px;
+  background: #ffb600;
+  color: #003366;
+  font-weight: 800;
+  border-radius: 4px;
+  text-align: center;
+  line-height: 26px;
+  margin-right: 6px;
+}
+
+.card { box-shadow: 0 1px 2px rgba(0,0,0,.06); border: 1px solid #e3e7ee; }
+.card-header { background: #fafbfd; font-weight: 600; }
+
+.btn-primary { background-color: #004a99; border-color: #003366; }
+.btn-primary:hover { background-color: #003366; border-color: #002244; }
+
+a { color: #004a99; }
+
+.badge { font-size: 90%; padding: .35em .55em; }
+
+.kpi {
+  background: #fff;
+  border: 1px solid #e3e7ee;
+  border-radius: 6px;
+  padding: 1rem;
+  text-align: center;
+  height: 100%;
+}
+.kpi .value { font-size: 1.75rem; font-weight: 700; color: #003366; }
+.kpi .label { color: #6c757d; font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; }
+
+.timeline { list-style: none; padding-left: 0; }
+.timeline li {
+  position: relative;
+  padding: .5rem 0 .5rem 1.5rem;
+  border-left: 2px solid #cdd5e0;
+  margin-left: .5rem;
+}
+.timeline li::before {
+  content: ""; position: absolute; left: -7px; top: 14px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #004a99; border: 2px solid #fff;
+}
+.timeline li.reject::before { background: #d9534f; }
+.timeline li.approve::before { background: #28a745; }
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: 60px;
+  background: #fff;
+  border-top: 1px solid #e3e7ee;
+}
+
+table.expense-list td { vertical-align: middle; }
+

@@ -1,0 +1,38 @@
+@model List<ContosoExpense.Web.Models.Expense>
+@{
+    ViewData["Title"] = ViewBag.PageTitle as string ?? "Approval queue";
+}
+<h2>@ViewData["Title"]</h2>
+<p class="text-muted">Showing @Model.Count expense(s) awaiting your action.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">All caught up — nothing to review right now.</div>
+}
+else
+{
+    <table class="table table-hover bg-white expense-list">
+        <thead>
+            <tr>
+                <th>#</th><th>Employee</th><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Submitted</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var ex in Model)
+        {
+            <tr>
+                <td>#@ex.Id</td>
+                <td>@ex.Employee?.Name</td>
+                <td>@ex.ExpenseDate.ToString("yyyy-MM-dd")</td>
+                <td>@ex.Category</td>
+                <td>@ex.Description</td>
+                <td><strong>@ex.Amount.ToString("C")</strong></td>
+                <td><small class="text-muted">@(ex.SubmittedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))</small></td>
+                <td class="text-right">
+                    <a class="btn btn-sm btn-primary" asp-action="Review" asp-route-id="@ex.Id">Review</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

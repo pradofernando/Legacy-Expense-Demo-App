@@ -1,0 +1,126 @@
+@model ContosoExpense.Web.Models.Expense
+@{
+    ViewData["Title"] = $"Expense #{Model.Id}";
+    var me = CurrentUser.Current;
+    var canEdit = me.Id == Model.EmployeeId && Model.Status == ExpenseStatus.Draft;
+    var canSubmit = canEdit;
+    var canReviewAsManager = me.Role == UserRole.Manager && Model.Status == ExpenseStatus.Submitted;
+    var canReviewAsFinance = me.Role == UserRole.Finance && Model.Status == ExpenseStatus.ManagerApproved;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Expense #@Model.Id <partial name="_StatusBadge" model="@Model.Status" /></h2>
+    <div>
+        @if (canEdit)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+            <form asp-action="Submit" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-primary" type="submit">Submit for approval</button>
+            </form>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('Delete this draft?');">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-outline-danger" type="submit">Delete</button>
+            </form>
+        }
+        @if (canReviewAsManager || canReviewAsFinance)
+        {
+            <a class="btn btn-primary" asp-controller="Approvals" asp-action="Review" asp-route-id="@Model.Id">Review</a>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card mb-3">
+            <div class="card-header">Details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Employee</dt>
+                    <dd class="col-sm-8">@Model.Employee?.Name &lt;@Model.Employee?.Email&gt;</dd>
+
+                    <dt class="col-sm-4">Date of expense</dt>
+                    <dd class="col-sm-8">@Model.ExpenseDate.ToString("yyyy-MM-dd")</dd>
+
+                    <dt class="col-sm-4">Category</dt>
+                    <dd class="col-sm-8">@Model.Category</dd>
+
+                    <dt class="col-sm-4">Amount</dt>
+                    <dd class="col-sm-8"><strong>@Model.Amount.ToString("C")</strong> @Model.Currency</dd>
+
+                    <dt class="col-sm-4">Project / Cost code</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.ProjectCode) ? "—" : Model.ProjectCode)</dd>
+
+                    <dt class="col-sm-4">Business purpose</dt>
+                    <dd class="col-sm-8">@Model.Description</dd>
+
+                    <dt class="col-sm-4">Created</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
+
+                    @if (Model.SubmittedAt.HasValue)
+                    {
+                        <dt class="col-sm-4">Submitted</dt>
+                        <dd class="col-sm-8">@Model.SubmittedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Receipts (@Model.Receipts.Count)</div>
+            <div class="card-body">
+                @if (!Model.Receipts.Any())
+                {
+                    <p class="text-muted mb-0">No receipts attached.</p>
+                }
+                else
+                {
+                    <ul class="mb-0">
+                        @foreach (var r in Model.Receipts)
+                        {
+                            <li>
+                                <a asp-action="Receipt" asp-route-id="@r.Id">@r.FileName</a>
+                                <small class="text-muted">(@((r.SizeBytes/1024.0).ToString("F1")) KB &middot; @r.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd"))</small>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">Status timeline</div>
+            <div class="card-body">
+                @if (!Model.Actions.Any())
+                {
+                    <p class="text-muted mb-0">Draft — not yet submitted.</p>
+                }
+                else
+                {
+                    <ul class="timeline mb-0">
+                    @foreach (var a in Model.Actions.OrderBy(x => x.ActedAt))
+                    {
+                        var cls = a.Action == ApprovalActionType.Approve ? "approve"
+                                : a.Action == ApprovalActionType.Reject ? "reject" : "";
+                        <li class="@cls">
+                            <div><strong>@a.Action</strong> by @a.Reviewer?.Name <small class="text-muted">(@a.ReviewerRole)</small></div>
+                            <div><small class="text-muted">@a.ActedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small></div>
+                            @if (!string.IsNullOrWhiteSpace(a.Comment))
+                            {
+                                <div class="mt-1"><em>&ldquo;@a.Comment&rdquo;</em></div>
+                            }
+                        </li>
+                    }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="MyExpenses" class="btn btn-link">&laquo; Back to my expenses</a>
+</div>
