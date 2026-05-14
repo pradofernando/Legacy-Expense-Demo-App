@@ -51,7 +51,7 @@ namespace ContosoExpense.Web.Controllers
             }
 
             var items = q.OrderByDescending(e => e.DecidedAt ?? e.SubmittedAt ?? e.CreatedAt).ToList();
-            return View(new HistoryViewModel { Tab = tab, Items = items });
+            return View(new HistoryViewModel { Tab = tab ?? "all", Items = items });
         }
     }
 }

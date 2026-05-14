@@ -94,6 +94,8 @@ namespace ContosoExpense.Web.Controllers
         public IActionResult Edit(int id)
         {
             var me = _user.Current;
+            if (me == null) return StatusCode(403);
+
             var expense = _db.Expenses
                 .Include(e => e.Receipts)
                 .FirstOrDefault(e => e.Id == id);
@@ -128,6 +130,8 @@ namespace ContosoExpense.Web.Controllers
             }
 
             var me = _user.Current;
+            if (me == null) return StatusCode(403);
+
             var expense = await _db.Expenses.Include(e => e.Receipts).FirstOrDefaultAsync(e => e.Id == id);
             if (expense == null) return NotFound();
             if (expense.EmployeeId != me.Id || expense.Status != ExpenseStatus.Draft) return StatusCode(403);
@@ -160,6 +164,8 @@ namespace ContosoExpense.Web.Controllers
         public async Task<IActionResult> Submit(int id)
         {
             var me = _user.Current;
+            if (me == null) return StatusCode(403);
+
             var expense = await _db.Expenses.FirstOrDefaultAsync(e => e.Id == id);
             if (expense == null) return NotFound();
             if (expense.EmployeeId != me.Id || expense.Status != ExpenseStatus.Draft) return StatusCode(403);
@@ -182,6 +188,8 @@ namespace ContosoExpense.Web.Controllers
             if (expense == null) return NotFound();
 
             var me = _user.Current;
+            if (me == null) return StatusCode(403);
+
             // Authorization: employee owns it, OR I'm a manager/finance reviewing
             var allowed = expense.EmployeeId == me.Id
                           || me.Role == UserRole.Manager
@@ -196,6 +204,8 @@ namespace ContosoExpense.Web.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var me = _user.Current;
+            if (me == null) return StatusCode(403);
+
             var expense = await _db.Expenses.Include(e => e.Receipts).FirstOrDefaultAsync(e => e.Id == id);
             if (expense == null) return NotFound();
             if (expense.EmployeeId != me.Id || expense.Status != ExpenseStatus.Draft) return StatusCode(403);
@@ -220,6 +230,8 @@ namespace ContosoExpense.Web.Controllers
             if (receipt == null) return NotFound();
 
             var me = _user.Current;
+            if (me == null) return StatusCode(403);
+
             var allowed = receipt.Expense.EmployeeId == me.Id
                           || me.Role == UserRole.Manager
                           || me.Role == UserRole.Finance;

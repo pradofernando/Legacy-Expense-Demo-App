@@ -7,77 +7,90 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] &middot; Contoso Expense Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-md navbar-dark contoso-navbar">
-            <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                    <span class="contoso-logo">C</span>
-                    <span class="d-none d-sm-inline">Contoso Expense Portal</span>
+<body class="dashboard-body">
+    <div class="bg-orb bg-orb-a"></div>
+    <div class="bg-orb bg-orb-b"></div>
+    <div class="bg-orb bg-orb-c"></div>
+
+    <div class="dashboard-shell">
+        <aside class="dashboard-sidebar" id="dashboardSidebar">
+            <div class="sidebar-brand-wrap">
+                <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="sidebar-brand-logo">C</span>
+                    <span class="sidebar-brand-text">
+                        <strong>Contoso</strong>
+                        <small>Expense Portal</small>
+                    </span>
                 </a>
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav mr-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a>
-                        </li>
-                        @if (me != null)
-                        {
-                            if (me.Role == UserRole.Employee)
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Expenses" asp-action="Create">New expense</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Expenses" asp-action="MyExpenses">My expenses</a>
-                                </li>
-                            }
-                            if (me.Role == UserRole.Manager)
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Approvals" asp-action="Manager">Approval queue</a>
-                                </li>
-                            }
-                            if (me.Role == UserRole.Finance)
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Approvals" asp-action="Finance">Finance review</a>
-                                </li>
-                            }
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="History" asp-action="Index">History</a>
-                            </li>
-                        }
-                    </ul>
+            </div>
+
+            <div class="sidebar-group">
+                <span class="sidebar-label">Navigations</span>
+                <a class="sidebar-link" asp-controller="Home" asp-action="Index">Dashboard</a>
+
+                @if (me != null)
+                {
+                    if (me.Role == UserRole.Employee)
+                    {
+                        <a class="sidebar-link" asp-controller="Expenses" asp-action="Create">New expense</a>
+                        <a class="sidebar-link" asp-controller="Expenses" asp-action="MyExpenses">My expenses</a>
+                    }
+                    if (me.Role == UserRole.Manager)
+                    {
+                        <a class="sidebar-link" asp-controller="Approvals" asp-action="Manager">Approval queue</a>
+                    }
+                    if (me.Role == UserRole.Finance)
+                    {
+                        <a class="sidebar-link" asp-controller="Approvals" asp-action="Finance">Finance review</a>
+                    }
+
+                    <a class="sidebar-link" asp-controller="History" asp-action="Index">History</a>
+                }
+            </div>
+        </aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle-btn" type="button" data-sidebar-toggle aria-label="Toggle menu">Menu</button>
+                    <h1 class="topbar-title"><span>Expense System</span> Admin Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <label class="topbar-search" aria-label="Search">
+                        <span class="search-glyph">Search</span>
+                        <input type="text" placeholder="Search..." />
+                    </label>
+                    <span class="topbar-icon-dot" aria-hidden="true"></span>
+                    <span class="topbar-icon-dot" aria-hidden="true"></span>
                     <partial name="_UserSwitcher" />
                 </div>
-            </div>
-        </nav>
-    </header>
+            </header>
 
-    <div class="container mt-3">
-        @if (TempData["Toast"] != null)
-        {
-            <div class="alert alert-info alert-dismissible fade show" role="alert">
-                @TempData["Toast"]
-                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-            </div>
-        }
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+            <section class="dashboard-content">
+                @if (TempData["Toast"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        @TempData["Toast"]
+                        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                    </div>
+                }
 
-    <footer class="footer text-muted">
-        <div class="container">
-            <small>&copy; @DateTime.Now.Year Contoso Ltd. &middot; Internal Expense Portal v1.0 (.NET 5)</small>
+                <main role="main" class="pb-3">
+                    @RenderBody()
+                </main>
+
+                <footer class="app-footer text-muted">
+                    <small>&copy; @DateTime.Now.Year Contoso Ltd. &middot; Internal Expense Portal v1.0 (.NET 9)</small>
+                </footer>
+            </section>
         </div>
-    </footer>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

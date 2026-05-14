@@ -2,10 +2,10 @@
 @{
     ViewData["Title"] = $"Expense #{Model.Id}";
     var me = CurrentUser.Current;
-    var canEdit = me.Id == Model.EmployeeId && Model.Status == ExpenseStatus.Draft;
+    var canEdit = me?.Id == Model.EmployeeId && Model.Status == ExpenseStatus.Draft;
     var canSubmit = canEdit;
-    var canReviewAsManager = me.Role == UserRole.Manager && Model.Status == ExpenseStatus.Submitted;
-    var canReviewAsFinance = me.Role == UserRole.Finance && Model.Status == ExpenseStatus.ManagerApproved;
+    var canReviewAsManager = me?.Role == UserRole.Manager && Model.Status == ExpenseStatus.Submitted;
+    var canReviewAsFinance = me?.Role == UserRole.Finance && Model.Status == ExpenseStatus.ManagerApproved;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">

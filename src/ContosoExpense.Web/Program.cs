@@ -1,31 +1,51 @@
 using ContosoExpense.Web.Data;
-using Microsoft.AspNetCore.Hosting;
+using ContosoExpense.Web.Services;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
 
-namespace ContosoExpense.Web
+var builder = WebApplication.CreateBuilder(args);
+
+var conn = builder.Configuration.GetConnectionString("Default") ?? "Data Source=contoso.db";
+builder.Services.AddDbContext<ContosoDbContext>(opt => opt.UseSqlite(conn));
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(o =>
 {
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            var host = CreateHostBuilder(args).Build();
+    o.IdleTimeout = TimeSpan.FromHours(2);
+    o.Cookie.HttpOnly = true;
+    o.Cookie.IsEssential = true;
+});
 
-            using (var scope = host.Services.CreateScope())
-            {
-                var db = scope.ServiceProvider.GetRequiredService<ContosoDbContext>();
-                var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
-                DbSeeder.Seed(db, env);
-            }
+builder.Services.AddControllersWithViews();
 
-            host.Run();
-        }
+var app = builder.Build();
 
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                });
-    }
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
 }
+else
+{
+    app.UseExceptionHandler("/Home/Error");
+}
+
+app.UseStaticFiles();
+app.UseRouting();
+app.UseSession();
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ContosoDbContext>();
+    var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
+    DbSeeder.Seed(db, env);
+}
+
+app.Run();
